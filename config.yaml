@@ -1,0 +1,65 @@
+model_list:
+
+  # ============================================================
+  # OPENROUTER POOL
+  # ============================================================
+
+  - model_name: free-model
+    litellm_params:
+      model: openrouter/free
+      api_key: os.environ/OPENROUTER_API_KEY_1
+      api_base: https://openrouter.ai/api/v1
+
+  - model_name: free-model
+    litellm_params:
+      model: openrouter/free
+      api_key: os.environ/OPENROUTER_API_KEY_2
+      api_base: https://openrouter.ai/api/v1
+
+  - model_name: free-model
+    litellm_params:
+      model: openrouter/free
+      api_key: os.environ/OPENROUTER_API_KEY_3
+      api_base: https://openrouter.ai/api/v1
+
+
+  # ============================================================
+  # OMNIROUTE - FINAL FALLBACK
+  # ============================================================
+
+  - model_name: omniroute-backup
+    litellm_params:
+      model: openai/auto
+      api_base: http://127.0.0.1:20128/v1
+      api_key: os.environ/OMNIROUTER_API_KEY_1
+
+
+# ============================================================
+# ROUTER
+# ============================================================
+
+router_settings:
+
+  routing_strategy: simple-shuffle
+
+  num_retries: 2
+
+  allowed_fails: 3
+
+  cooldown_time: 30
+
+  fallbacks:
+    - {"free-model": ["omniroute-backup"]}
+
+
+# ============================================================
+# LITELLM
+# ============================================================
+
+litellm_settings:
+
+  drop_params: true
+
+  request_timeout: 600
+
+  timeout: 600
